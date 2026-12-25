@@ -1,0 +1,46 @@
+# One file for the whole repository. Patterns without a leading or middle
+# slash apply in every folder below this one.
+
+# Rust (laptop)
+# Cargo.lock is deliberately not ignored: TabSweep is an app, so commit it.
+target/
+*.rs.bk
+
+# Android and Kotlin (tablet)
+# The Gradle wrapper, including gradle-wrapper.jar, should be committed.
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+tablet/**/build/
+local.properties
+captures/
+*.apk
+*.aab
+*.hprof
+
+# Secrets: never commit signing keys, certificates or access keys
+*.jks
+*.keystore
+keystore.properties
+*.pem
+*.key
+*.p12
+.env
+.env.*
+!.env.example
+
+# Editors
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# System files and logs
+.DS_Store
+Thumbs.db
+.directory
+*.log
+
