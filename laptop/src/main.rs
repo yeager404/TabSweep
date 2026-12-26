@@ -1,17 +1,10 @@
-mod desktop;
-mod error;
-mod handoff;
-
 use std::env;
 use std::process::ExitCode;
 
-use desktop::opener::Opener;
-use desktop::xdg::XdgOpener;
-
-use error::TabSweepError;
-
-use handoff::checker;
-use handoff::content::Content;
+use tabsweep::desktop::xdg::XdgOpener;
+use tabsweep::error::TabSweepError;
+use tabsweep::handoff::dispatcher::Dispatcher;
+use tabsweep::handoff::{checker};
 
 
 fn main() -> ExitCode {
@@ -20,7 +13,9 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
 
-    match run(&input, &XdgOpener) {
+    let dispatcher = Dispatcher::new(Box::new(XdgOpener));
+
+    match open_once(&input, &dispatcher) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("tabsweep: {error}");
@@ -29,11 +24,7 @@ fn main() -> ExitCode {
     }
 }
 
-/// Checks the input, then hands it to whichever opener it was given.
-fn run(input: &str, opener: &dyn Opener) -> Result<(), TabSweepError> {
+fn open_once(input:&str, dispatcher: &Dispatcher) -> Result<(), TabSweepError> {
     let content = checker::check(input)?;
-    match &content {
-        Content::Link(url) => opener.open(url.as_str().as_ref()),
-        Content::Pdf(path) => opener.open(path.as_os_str()),
-    }
+    dispatcher.dispatch(&content)
 }

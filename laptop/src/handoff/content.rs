@@ -6,5 +6,6 @@ use url::Url;
 #[derive(Debug, PartialEq)]
 pub enum Content {
     Link(Url),
+    YouTube(Url),
     Pdf(PathBuf),
 }

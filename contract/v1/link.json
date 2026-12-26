@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "0c9a7e52-5b1f-4a39-8a53-1f6f0f3f7a01",
+  "source": { "app": "com.brave.browser", "triger": "share"},
+  "content": {
+    "type": "link",
+    "url": "https://fedoraproject.org/"
+  },
+  "extras": {}
+}

@@ -6,17 +6,18 @@ use url::Url;
 /// turns raw text into checked `Content`, or explains why it can't.
 pub fn check(input: &str) -> Result<Content, TabSweepError> {
     if input.contains("://") {
-        check_link(input)
+        Ok(Content::Link(check_link(input)?))
     } else {
         check_pdf(Path::new(input))
     }
 }
 
-fn check_link(input: &str) -> Result<Content, TabSweepError> {
+/// accepts web addresses only
+fn check_link(input: &str) -> Result<Url, TabSweepError> {
     let url = Url::parse(input)?;
 
     match url.scheme() {
-        "http" | "https" => Ok(Content::Link(url)),
+        "http" | "https" => Ok(url),
         other => Err(TabSweepError::UnsupportedScheme(other.to_string())),
     }
 }
