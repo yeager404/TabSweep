@@ -13,7 +13,7 @@ pub fn check(input: &str) -> Result<Content, TabSweepError> {
 }
 
 /// accepts web addresses only
-fn check_link(input: &str) -> Result<Url, TabSweepError> {
+pub fn check_link(input: &str) -> Result<Url, TabSweepError> {
     let url = Url::parse(input)?;
 
     match url.scheme() {
@@ -22,7 +22,7 @@ fn check_link(input: &str) -> Result<Url, TabSweepError> {
     }
 }
 
-fn check_pdf(path: &Path) -> Result<Content, TabSweepError> {
+pub fn check_pdf(path: &Path) -> Result<Content, TabSweepError> {
     // Turns "notes.pdf" into "/home/yeager404/notes.pdf".
     // Fails if it isn't there.
     let full_path = path

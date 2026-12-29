@@ -1,5 +1,6 @@
 use std::fmt;
 use std::io;
+use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::process::ExitStatus;
 
@@ -24,6 +25,27 @@ pub enum TabSweepError {
 
     /// The program that opens things ran, but reported a failure.
     OpenFailed(ExitStatus),
+
+    /// The message is not in the format established
+    InvalidMessage(String),
+
+    /// The message uses a different version of the format
+    UnsupportedVersion(u64),
+
+    /// The message folds a kind of content for which no handler exists yet
+    UnsupportedType,
+
+    /// The settings file exists but could not be used.
+    BadSettings { path: PathBuf, reason: String},
+
+    /// The receiver could not listen on this address/
+    CannotListen {
+        address: SocketAddr,
+        source: io::Error
+    },
+
+    /// A handler crashed instead of returning an error
+    HandlerCrashed,
 }
 
 impl fmt::Display for TabSweepError {
@@ -44,6 +66,20 @@ impl fmt::Display for TabSweepError {
             Self::OpenerNotStarted(reason) => write!(f, "could not start xdg-open: {reason}"),
 
             Self::OpenFailed(status) => write!(f, "xdg-open failed ({status})"),
+
+            Self::InvalidMessage(reason) => write!(f, "cannot read this message: {reason}"),
+
+            Self::UnsupportedVersion(version) => write!(f, "message version {version} is not supported"),
+
+            Self::UnsupportedType => write!(f, "this type of content is not supported yet"),
+
+            Self::BadSettings { path, reason } => {write!(f, "cannot use {}: {reason}", path.display())}
+
+            Self::CannotListen { address, source } => {
+                write!(f, "cannot listen on {address}: {source}")
+            }
+
+            Self::HandlerCrashed => write!(f, "something went wrong inside TabSweep"),
         }
     }
 }
