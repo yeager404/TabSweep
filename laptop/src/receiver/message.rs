@@ -54,3 +54,55 @@ pub fn read(json:Value) -> Result<Handoff, TabSweepError> {
         content,
     })
 }
+
+#[cfg(test)]
+mod tests {
+
+    use serde_json::json;
+    use super::*;
+
+    fn link_message(url: &str) -> Value {
+        json!({
+            "version": 1,
+            "id": "abc",
+            "content": { "type": "link", "url": url}
+        })
+    }
+
+    #[test]
+    fn reads_a_link() {
+        let handoff = read(link_message("https://fedoraproject.org/")).unwrap();
+        assert_eq!(handoff.id, "abc");
+        assert!(matches!(handoff.content, Content::Link(_)));
+    }
+
+    #[test]
+    fn refuses_a_local_file_sent_as_a_link() {
+        for url in ["file:///etc/passwd", "/home/yeager404/Documents/AAPA.pdf"] {
+            assert!(read(link_message(url)).is_err());
+        }
+    }
+
+    #[test]
+    fn refuses_a_newer_version_even_if_its_shape_changed() {
+        let result = read(json!({"version": 2, "parcel": "something new"}));
+        assert!(matches!(result, Err(TabSweepError::UnsupportedVersion(2))));
+    }
+
+    #[test]
+    fn refuses_a_type_it_does_not_know() {
+        let result = read(json!({
+            "version": 1,
+            "id": "abc",
+            "content": { "type": "image", "name": "cat.png"}
+        }));
+
+        assert!(matches!(result, Err(TabSweepError::UnsupportedType)));
+    }
+
+    #[test]
+    fn  refuses_a_message_with_a_missing_part() {
+        let result = read(json!({"version": 1, "content": {"type": "link"}}));
+        assert!(matches!(result, Err(TabSweepError::InvalidMessage(_))));
+    }
+}

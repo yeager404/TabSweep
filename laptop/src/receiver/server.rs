@@ -57,7 +57,7 @@ async fn receive_handoff(State(dispatcher): State<Arc<Dispatcher>>, body: Result
 impl IntoResponse for TabSweepError {
     fn into_response(self) -> Response {
         let (status, code) = match &self {
-            Self::InvalidMessage(_) => (StatusCode::BAD_REQUEST, "invalid message"),
+            Self::InvalidMessage(_) => (StatusCode::BAD_REQUEST, "invalid_message"),
             Self::UnsupportedVersion(_) => (StatusCode::BAD_REQUEST, "unsupported_version"),
             Self::InvalidLink(_) | Self::UnsupportedScheme(_) => {
                 (StatusCode::BAD_REQUEST, "invalid_link")
